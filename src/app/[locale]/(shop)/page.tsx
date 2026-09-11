@@ -9,6 +9,21 @@ import type { ProductSort } from '@/lib/queries';
 
 const SORTS: ProductSort[] = ['featured', 'price-asc', 'price-desc', 'name'];
 
+/**
+ * Rendered per request, never at build.
+ *
+ * The locale layout has `generateStaticParams`, so without this Next executes
+ * this page during the build to work out whether it could be static — which
+ * opens a database connection from the build machine. That makes every deploy
+ * depend on the database being reachable from wherever the build happens to
+ * run, and it fails on a host with no fixed outbound IP.
+ *
+ * It is also simply what this page is: a live catalogue whose prices and stock
+ * the shop owner edits and expects to see immediately. There is nothing here
+ * worth freezing at build time.
+ */
+export const dynamic = 'force-dynamic';
+
 type Props = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{
