@@ -1,0 +1,118 @@
+/**
+ * Design tokens for Kavi Thuraiyur Crackers.
+ *
+ * A Diwali celebration palette: deep festive maroon, warm gold, and a saffron
+ * accent reserved for the actions that matter, all on warm cream. Light is the
+ * default; dark reframes the same colours against a night sky.
+ *
+ * Components must never hardcode a colour or write a `dark:` conditional. They
+ * consume these variables through the Tailwind theme in globals.css.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Ground */
+  --paper: #fdf8f0;
+  --paper-warm: #faf0e2;
+  --surface: #ffffff;
+  --surface-warm: #fdf6ec;
+  --surface-sunken: #f5ebdc;
+
+  /* Rules and edges */
+  --border: #efe2cd;
+  --border-strong: #e0cdb0;
+
+  /* Text */
+  --ink: #2c1a17;
+  --ink-muted: #705c55;
+  --ink-subtle: #9b8880;
+  --ink-inverse: #fdf3e3;
+
+  /* Maroon — the brand. Header, hero, prices, active states. */
+  --maroon: #7a1522;
+  --maroon-hover: #63101b;
+  --maroon-deep: #4f0c15;
+  --maroon-foreground: #fdf3e3;
+  --maroon-subtle: #fbeaea;
+  --maroon-border: #eec4c4;
+
+  /* Gold — festive highlight. Featured badges, hero call to action. */
+  --gold: #d9a326;
+  --gold-hover: #c28f18;
+  --gold-foreground: #35230a;
+  --gold-subtle: #fdf3dd;
+  --gold-border: #efd79b;
+
+  /* Saffron — the one colour reserved for the primary action. */
+  --saffron: #e4692c;
+  --saffron-hover: #cf5a20;
+  --saffron-foreground: #ffffff;
+  --saffron-subtle: #fdeee6;
+  --saffron-border: #f6c7ad;
+
+  /* Green — availability and confirmation. */
+  --green: #1c7a4b;
+  --green-hover: #16643d;
+  --green-foreground: #ffffff;
+  --green-subtle: #e3f4ea;
+  --green-border: #b0ddc4;
+
+  --focus-ring: #7a1522;
+
+  /* Soft, warm-tinted elevation rather than a neutral grey blur. */
+  --shadow-card: 0 1px 2px rgb(44 26 23 / 0.04), 0 4px 12px -4px rgb(44 26 23 / 0.08);
+  --shadow-card-hover: 0 2px 4px rgb(44 26 23 / 0.06), 0 12px 28px -8px rgb(44 26 23 / 0.16);
+  --shadow-float: 0 8px 40px -12px rgb(44 26 23 / 0.24);
+  --shadow-drawer: -8px 0 40px -12px rgb(44 26 23 / 0.28);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --paper: #17100f;
+  --paper-warm: #1e1514;
+  --surface: #221817;
+  --surface-warm: #2a1e1c;
+  --surface-sunken: #140e0d;
+
+  --border: #3a2b28;
+  --border-strong: #4d3a36;
+
+  --ink: #f6ebdc;
+  --ink-muted: #b5a49c;
+  --ink-subtle: #8a7972;
+  --ink-inverse: #17100f;
+
+  --maroon: #d4566a;
+  --maroon-hover: #e26b7d;
+  --maroon-deep: #8c1f2e;
+  --maroon-foreground: #17100f;
+  --maroon-subtle: #33191c;
+  --maroon-border: #5d2b32;
+
+  --gold: #e8ba4a;
+  --gold-hover: #f2c860;
+  --gold-foreground: #241703;
+  --gold-subtle: #302209;
+  --gold-border: #5c451a;
+
+  --saffron: #f07a41;
+  --saffron-hover: #f78d58;
+  --saffron-foreground: #1b0b03;
+  --saffron-subtle: #33190e;
+  --saffron-border: #5e3120;
+
+  --green: #35b070;
+  --green-hover: #44c281;
+  --green-foreground: #06140d;
+  --green-subtle: #12281c;
+  --green-border: #24513a;
+
+  --focus-ring: #e8ba4a;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px -4px rgb(0 0 0 / 0.4);
+  --shadow-card-hover: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 28px -8px rgb(0 0 0 / 0.55);
+  --shadow-float: 0 8px 40px -12px rgb(0 0 0 / 0.6);
+  --shadow-drawer: -8px 0 40px -12px rgb(0 0 0 / 0.6);
+}
