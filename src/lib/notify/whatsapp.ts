@@ -98,6 +98,36 @@ export function buildOrderMessage(order: NotifiableOrder, shopName?: string): st
   return [header, lines.join('\n'), footer].join('\n');
 }
 
+/**
+ * The language a template is published under is part of its identity. Picking
+ * "English (US)" in WhatsApp Manager gives `en_US`, plain "English" gives `en`,
+ * and sending the wrong one fails with "template name does not exist" — an
+ * error that never mentions language, which makes it a miserable thing to
+ * debug. Configurable, defaulting to the option Meta's picker offers first.
+ */
+export function templateLanguage(): string {
+  return process.env.WHATSAPP_TEMPLATE_LANGUAGE?.trim() || 'en_US';
+}
+
+/**
+ * The exact request body sent to Meta. Shared with `npm run test:whatsapp` so
+ * the check proves the real thing rather than an approximation of it.
+ */
+export function buildTemplatePayload(to: string, templateName: string, values: string[]) {
+  return {
+    messaging_product: 'whatsapp',
+    to: to.replace(/\D/g, ''),
+    type: 'template',
+    template: {
+      name: templateName,
+      language: { code: templateLanguage() },
+      components: values.length
+        ? [{ type: 'body', parameters: values.map((text) => ({ type: 'text', text })) }]
+        : [],
+    },
+  };
+}
+
 /** `wa.me` deep link. The number must be digits only, country code included. */
 export function buildWhatsAppLink(whatsappNumber: string, message: string): string {
   const digits = whatsappNumber.replace(/\D/g, '');

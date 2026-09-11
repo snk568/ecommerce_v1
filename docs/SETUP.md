@@ -28,6 +28,7 @@ Four outside services do the heavy lifting:
 | MongoDB Atlas | Stores crackers, categories and enquiries | 512 MB |
 | ImageKit | Stores, resizes and delivers product photos | 20 GB storage + 20 GB bandwidth |
 | Resend | Emails you each enquiry | 3,000/month |
+| Telegram | Pushes each enquiry to your phone | Free, unlimited |
 | Vercel | Runs the site | Hobby tier |
 
 ---
@@ -202,7 +203,56 @@ here.
 
 ---
 
-## Step 5 — WhatsApp
+## Step 5 — Order alerts on your phone (Telegram)
+
+The fastest way to get an enquiry onto your phone the moment it arrives. Two
+minutes, free, and unlike a WhatsApp template it carries the **whole order** —
+every item, quantity and line total — not a five-field summary.
+
+No Meta account, no business verification, no template approval, no second
+phone number.
+
+1. Open Telegram and search for **@BotFather**.
+2. Send `/newbot`.
+3. Give it a name — `Kavi Thuraiyur Orders`.
+4. Give it a username ending in `bot` — `kavi_thuraiyur_orders_bot`.
+5. BotFather replies with a token. Put it in `.env.local`:
+
+   ```ini
+   TELEGRAM_BOT_TOKEN="8123456789:AAH1a2B3c4D5e6F7g8H9i0J1k2L3m4N5o6P"
+   ```
+
+6. **Open your new bot in Telegram and press START.** Telegram does not let a
+   bot message you until you have done this once.
+7. Find your chat id — the script reads it off the bot for you:
+
+   ```bash
+   npm run test:telegram
+   ```
+
+   It prints the line to paste:
+
+   ```ini
+   TELEGRAM_CHAT_ID="123456789"
+   ```
+
+8. Run it once more. It sends a sample order, so you can see exactly what a real
+   one will look like before any customer places one.
+
+That is the whole setup. Real enquiries arrive the same way with nothing else to
+switch on.
+
+> **Want the whole family to see orders?** Make a Telegram group, add the bot to
+> it, send one message in the group, and run `npm run test:telegram` again — the
+> group's id appears in the list. Group ids are negative; that is normal.
+
+If an alert does not arrive, open **Admin → Enquiries**. A failed alert shows
+Telegram's own reason under the enquiry. The enquiry itself is never lost — it is
+saved and emailed regardless.
+
+---
+
+## Step 6 — WhatsApp
 
 There are two modes. The site works either way; the difference is who presses
 send.
@@ -222,40 +272,47 @@ most cracker shops run on. The drawback is the one tap — if a customer closes
 the page without pressing send, you have the order in your email and in the
 admin panel, but not on WhatsApp.
 
-### Mode B — `cloud-api` (automatic, set up when you are ready)
+### Mode B — `cloud-api` (automatic, no GST or documents needed)
 
-The order arrives on your WhatsApp by itself. The customer just sees the
-thank-you page; there is nothing for them to press, and the *Send on WhatsApp*
-button disappears on its own once the server starts delivering.
+The order arrives on your WhatsApp by itself. The customer sees only the
+thank-you page, and the *Send on WhatsApp* button disappears once the server
+starts delivering.
 
-**Business Verification is not required for this.** That trips a lot of people
-up, including an earlier version of this guide. Meta only asks for documents
-when you want higher volume or a verified display name. Unverified, you can
-already send template messages to 250 unique recipients per rolling 24 hours,
-and Meta's free test number can message 5 verified recipients immediately. You
-are notifying exactly one number — your own — so you are far inside both.
+**You do not need Business Verification, GST papers, or a second SIM.** Meta
+asks for documents only when you want a *branded sender name* or high volume.
+Neither applies when the only person you are messaging is yourself.
 
-**What you do still need**, and it does not go away:
+The route with no paperwork is Meta's **free test number** as the sender:
 
 | | |
 |---|---|
-| A Meta app with the WhatsApp product | Free, instant |
-| A **sender** number | Registering it **removes that number from the normal WhatsApp app**. Use a spare SIM, never your shop number. Meta's free test number also works. |
-| An approved message **template** | Business-initiated messages must use one. Usually approved within a few hours. |
-| A permanent **system-user token** | The 24-hour token on the API Setup page stops working overnight. |
+| **Sender** | Meta's free test number, issued the moment you add the WhatsApp product. No SIM, no cost. |
+| **Recipient** | Your everyday WhatsApp, OTP-verified in the dashboard. Up to 5 recipients. |
+
+Two limits, neither of which you will hit: messages go only to those ≤5 verified
+numbers, and unverified businesses may send 250 business-initiated conversations
+per rolling 24 hours.
 
 #### The steps
 
-1. **Meta app** — at [developers.facebook.com](https://developers.facebook.com)
-   create an app of type **Business** and add the **WhatsApp** product.
-2. **Sender number** — in *WhatsApp → API Setup*, either use the test number Meta
-   provides or add your spare SIM and confirm the OTP. Copy the **Phone number ID**.
-3. **Recipient** — on the same screen, add your everyday WhatsApp number under
-   *Recipient phone number* and confirm its OTP. This is the number that must
-   also be in **Settings → WhatsApp number**.
-4. **Template** — *WhatsApp Manager → Message templates → Create*.
+1. **Create the app** — at [developers.facebook.com](https://developers.facebook.com)
+   → *My Apps* → *Create App* → type **Business**. Add the **WhatsApp** product.
+2. **Copy the sender details** — *WhatsApp → API Setup* shows a test number and a
+   **Phone number ID**. Copy the ID.
+3. **Add yourself as recipient** — on the same page, under *Recipient phone
+   number*, add your WhatsApp and confirm the OTP. This must be the same number
+   you put in **Admin → Settings → WhatsApp number**.
+4. **Try Meta's sample template first** — the API Setup page has a *Send message*
+   button using `hello_world`. If that reaches your phone, the sender, the
+   recipient and the token all work, and anything that fails later is your own
+   template.
+5. **Create your template** — *WhatsApp Manager → Message templates → Create*.
    - Category: **Utility**
    - Name: `new_enquiry`
+   - **Language: note which one you choose.** "English (US)" is `en_US`; plain
+     "English" is `en`. Getting this wrong is the single most common failure, and
+     the error it produces says "template does not exist" without ever
+     mentioning language.
    - Body — exactly five `{{n}}` placeholders, in this order:
 
      ```
@@ -266,59 +323,82 @@ are notifying exactly one number — your own — so you are far inside both.
      Total: {{5}}
      ```
 
-   > A template parameter **cannot contain a line break**, which is why this is a
-   > summary and not the full itemised list. The complete order is in your email
-   > and in the admin panel under the same reference number.
+   Approval usually takes an hour or two.
 
-5. **Permanent token** — *Business Settings → System users* → add one with admin
-   access, assign the app, then **Generate token** with
+   > A template parameter **cannot contain a line break**, which is why this is a
+   > summary rather than the full itemised list. The complete order is in your
+   > email and in the admin panel under the same reference.
+
+6. **Get a permanent token.** The one on the API Setup page **expires in 24
+   hours** — if you stop here, your alerts die overnight. Go to
+   *business.facebook.com → Business Settings → System users*, add one with admin
+   access, assign your app, then **Generate token** with
    `whatsapp_business_messaging` and `whatsapp_business_management`, set to never
-   expire.
-6. **Fill in the environment and redeploy:**
+   expire. Creating a business portfolio is free and needs no documents.
+
+7. **Fill in the environment:**
 
    ```ini
-   WHATSAPP_MODE="cloud-api"
+   WHATSAPP_MODE="deeplink"                      # leave this until step 8 passes
    WHATSAPP_TOKEN="your-permanent-system-user-token"
    WHATSAPP_PHONE_NUMBER_ID="the-id-from-step-2"
    WHATSAPP_TEMPLATE_NAME="new_enquiry"
+   WHATSAPP_TEMPLATE_LANGUAGE="en_US"            # must match step 5 exactly
    ```
 
-7. Place a test order on the live site. It should reach your WhatsApp with no
-   action from the customer.
+8. **Check it before trusting it:**
 
-#### If it does not arrive
+   ```bash
+   npm run test:whatsapp hello_world   # proves sender, recipient and token
+   npm run test:whatsapp               # proves your own template
+   ```
 
-Open **Admin → Enquiries**. A failed automatic send shows Meta's own reason
-underneath the enquiry — unapproved template, expired token, unregistered
-number. The enquiry is never lost: it is saved, emailed, and the customer keeps
+   This sends the exact request the site sends, to the number saved in Settings,
+   and explains whatever Meta says back. A failure prints Meta's error code with
+   what it usually means — a wrong language code, an unapproved template, an
+   expired token.
+
+9. **Switch it on** — only once step 8 passes:
+
+   ```ini
+   WHATSAPP_MODE="cloud-api"
+   ```
+
+   Redeploy, then place a real test order.
+
+#### If a real order still does not arrive
+
+Open **Admin → Enquiries**. A failed send shows Meta's own reason under the
+enquiry. The enquiry is never lost: it is saved, emailed, and the customer keeps
 the manual send button as a fallback.
 
-#### Cost
+#### Before the season
 
-Utility conversations to India are roughly ₹0.12 each. A thousand orders in a
-season is a little over ₹100. Meta publishes current rates on its pricing page.
+The test number is a **development** facility — Meta can rotate or reclaim it,
+and it cannot message customers. For notifying yourself that is fine, but if
+alerts matter during Diwali week, move the sender to a cheap prepaid SIM.
+Registering a number to the Cloud API **removes it from the normal WhatsApp
+app**, so use a spare, never your shop number.
 
-### Worth knowing before you build this
+Cost is roughly ₹0.12 per utility message in India — a thousand orders is a
+little over ₹100.
 
-The only reason this is fiddly is that WhatsApp is designed around businesses
-messaging *customers*, and all the template and sender machinery exists to
-police that. You are only ever messaging yourself.
+### If WhatsApp specifically is not the point
 
-If at that point you care more about getting the alert instantly than about it
-arriving on WhatsApp specifically, two channels need none of the above:
+If what you want is the alert on your phone instantly, rather than on WhatsApp
+in particular, two channels need none of the above — no Meta account, no
+template, no token expiry, no second number:
 
-- **A Telegram bot** — a couple of minutes with `@BotFather`, free, no
-  verification, no templates, no second SIM. And no template means the alert can
-  carry the **full itemised order** rather than a five-field summary.
-- **ntfy.sh** — a plain phone push. No account at all; pick a topic name, install
-  the app, the server posts to it.
+- **A Telegram bot** — a couple of minutes with `@BotFather`, and with no
+  template rule it carries the **full itemised order** instead of a summary.
+- **ntfy.sh** — a plain phone push, no account at all.
 
-Both would slot into `lib/notify/` beside the existing email and WhatsApp
-senders, which is already written as a set of interchangeable channels.
+Both slot into `lib/notify/` beside the existing email and WhatsApp senders,
+which is written as a set of interchangeable channels.
 
 ---
 
-## Step 6 — First run
+## Step 7 — First run
 
 Generate the logo and app icons from the source SVG:
 
@@ -356,7 +436,7 @@ Open **http://localhost:3000**. Sign in at **http://localhost:3000/admin**.
 
 ---
 
-## Step 7 — Check it actually works
+## Step 8 — Check it actually works
 
 Walk the whole path once before you trust it:
 

@@ -1,3 +1,16 @@
+/**
+ * The shop's clock.
+ *
+ * Everything a human reads — enquiry timestamps, the date inside an order
+ * number — must be in the shop's own time, not the server's. Vercel runs in
+ * UTC, so without this an order taken at 2am in Thuraiyur is filed under the
+ * previous day and shown at the wrong hour.
+ *
+ * Overridable for a shop in another timezone; IST is the default because this
+ * one is in Tamil Nadu.
+ */
+export const SHOP_TIME_ZONE = process.env.NEXT_PUBLIC_SHOP_TIME_ZONE || 'Asia/Kolkata';
+
 export const LOCALES = ['en', 'ta'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';

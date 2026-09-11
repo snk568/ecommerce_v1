@@ -293,6 +293,7 @@
     "applyFilters": "Filter",
     "outOfStockFilter": "Out of stock",
     "hiddenFilter": "Hidden",
-    "whatsappNotSent": "Automatic WhatsApp failed"
+    "whatsappNotSent": "Automatic WhatsApp failed",
+    "telegramNotSent": "Telegram alert failed"
   }
 }

@@ -44,8 +44,18 @@ export default async function OrderPage({ params, searchParams }: Props) {
 
   const [settings, t] = await Promise.all([getSettings(), getTranslations('order')]);
 
-  // Already delivered to the shop, so the customer has nothing left to do.
-  const delivered = order.whatsappSent;
+  /**
+   * Has the order already reached the shop's phone by itself?
+   *
+   * Only the push channels count. Email is always sent and is the durable
+   * record, but it can sit unread for hours during a rush — so a shop with no
+   * push channel configured still needs the customer to send the message, and
+   * the button below is what makes that possible.
+   *
+   * When Telegram or the WhatsApp Cloud API has delivered it, there is nothing
+   * left for the customer to do and asking them to press send is busywork.
+   */
+  const delivered = order.telegramSent || order.whatsappSent;
 
   const message = buildOrderMessage(order, settings.shopName.en);
   const whatsappLink =

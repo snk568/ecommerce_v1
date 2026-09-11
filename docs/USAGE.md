@@ -261,7 +261,12 @@ Tap **Items** to expand the full list.
 
 ### How an enquiry reaches you
 
-Every enquiry lands in three places: this page, your email, and WhatsApp.
+Every enquiry lands in this page and your email, and — if they are set up — as a
+**Telegram alert** on your phone and a **WhatsApp** message.
+
+The Telegram alert is the useful one during a rush: it arrives by itself the
+moment a customer submits, and it carries the whole order, every item and
+quantity, with a *Reply on WhatsApp* link that opens a chat with that customer.
 
 WhatsApp works one of two ways, depending on how the site was set up:
 
@@ -308,6 +313,9 @@ send, and **the reason is printed underneath it**. The two common ones:
   works.
 - *"No notification emails set in Settings"* — **Settings → Notification
   emails** is empty.
+
+A failed **Telegram** alert shows its reason the same way. *"chat not found"*
+nearly always means nobody has pressed START on the bot.
 
 ---
 

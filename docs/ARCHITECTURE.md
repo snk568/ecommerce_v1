@@ -47,7 +47,7 @@ src/
 │  ├─ models/      six Mongoose models
 │  ├─ auth/        password, session, guard
 │  ├─ imagekit/    server auth, browser upload, next/image loader
-│  ├─ notify/      email, whatsapp
+│  ├─ notify/      email, telegram, whatsapp
 │  ├─ validation/  Zod schemas
 │  └─ money.ts  queries.ts  admin-queries.ts  serialize.ts  rate-limit.ts  …
 ├─ i18n/           routing, navigation, request, messages/{en,ta}.json
@@ -246,6 +246,12 @@ claiming ₹1 is simply ignored — there is a test asserting exactly that.
 Items deleted or hidden since the list was built are skipped rather than
 rejecting the whole enquiry over one stale line.
 
+**Three channels, all optional and all independent.** Email (Resend), Telegram
+and WhatsApp each send on their own and each record their own outcome, so one
+being misconfigured never suppresses the others. Telegram is the only one with
+no message-shape restriction, so it carries the full itemised order; a WhatsApp
+template forbids line breaks in parameters and is limited to a summary.
+
 **Notifications never fail the enquiry.** It is already saved and visible in the
 admin panel. Their outcome is recorded on the order (`emailSent`) so a silent
 failure shows up in the UI instead of disappearing.
@@ -390,6 +396,21 @@ place.
 products*; the total number of units appears inside the drawer. Adding three of
 one cracker is one thing chosen, not three — `useCartTotals` returns both
 `lineCount` and `unitCount` so neither surface has to derive it.
+
+---
+
+## Time
+
+`SHOP_TIME_ZONE` (`Asia/Kolkata`) is the shop's clock, and every date a human
+reads goes through it — the enquiry timestamps in the admin panel, via
+next-intl's `timeZone`, and the `yymmdd` inside an order number, via an
+`Intl.DateTimeFormat` in `lib/id.ts`.
+
+Hosts run in UTC. Using the server's clock meant an order placed at 2am in
+Thuraiyur was stamped with the previous day and displayed five and a half hours
+early — and worse, the *same* night could produce two different dates depending
+on whether the code ran locally or on Vercel. `id.test.ts` pins the IST midnight
+and new-year boundaries.
 
 ---
 

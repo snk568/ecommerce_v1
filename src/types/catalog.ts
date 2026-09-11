@@ -72,6 +72,7 @@ export type AdminOrder = {
   emailError?: string;
   whatsappSent: boolean;
   whatsappError?: string;
+  telegramError?: string;
   createdAt: string;
 };
 

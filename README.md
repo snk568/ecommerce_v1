@@ -63,6 +63,8 @@ Shop at `http://localhost:3000`, admin at `http://localhost:3000/admin`.
   required), contents, and up to four photos
 - Photos upload from the browser straight to storage — no resizing first
 - Mark items out of stock without deleting them
+- Get every enquiry as a Telegram alert on your phone, with the full itemised
+  order and a one-tap link to reply to the customer
 - Read every enquiry with the customer's details, and move it through
   new → contacted → confirmed → completed
 - Change the phone number, address, minimum order and announcement banner
@@ -93,3 +95,6 @@ Hosted free at the scale one shop needs: Atlas M0, ImageKit's 20 GB, Resend's
 | `npm run create:admin` | Create or reset an admin account |
 | `npm run seed:categories` | Load the standard cracker categories |
 | `npm run gen:icons` | Rebuild app icons from `src/app/icon.svg` |
+| `npm run test:telegram` | Set up and verify Telegram order alerts |
+| `npm run test:whatsapp` | Verify a WhatsApp Cloud API setup |
+| `npm run check:i18n` | Check both locales for missing, extra or unused keys |

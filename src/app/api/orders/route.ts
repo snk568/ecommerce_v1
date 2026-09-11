@@ -6,6 +6,7 @@ import { Order } from '@/lib/models/Order';
 import { Product } from '@/lib/models/Product';
 import { getPriceDisplay } from '@/lib/money';
 import { sendOrderEmail } from '@/lib/notify/email';
+import { isTelegramConfigured, sendTelegramOrder } from '@/lib/notify/telegram';
 import { sendOrderNotification } from '@/lib/notify/whatsapp';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { getClientIp, hashIp } from '@/lib/request';
@@ -13,6 +14,7 @@ import { orderInputSchema } from '@/lib/validation/order.schema';
 
 import type { OrderItem } from '@/lib/models/Order';
 import type { ProductDoc } from '@/lib/models/Product';
+import type { TelegramResult } from '@/lib/notify/telegram';
 import type { WhatsAppResult } from '@/lib/notify/whatsapp';
 
 export const runtime = 'nodejs';
@@ -95,7 +97,7 @@ export const POST = handler(async (request: Request) => {
   // visible rather than invisible.
   const { settings, siteUrl } = await getNotificationContext();
 
-  const [email, whatsapp] = await Promise.all([
+  const [email, whatsapp, telegram] = await Promise.all([
     sendOrderEmail(
       order,
       settings.adminEmails,
@@ -108,6 +110,11 @@ export const POST = handler(async (request: Request) => {
           sent: false,
           reason: 'No WhatsApp number set in Settings.',
         }),
+    // An optional channel: silent when unconfigured, rather than reporting a
+    // failure for something the shop never switched on.
+    isTelegramConfigured()
+      ? sendTelegramOrder(order, settings.shopName)
+      : Promise.resolve<TelegramResult>({ sent: false }),
   ]);
 
   await Order.updateOne(
@@ -118,6 +125,8 @@ export const POST = handler(async (request: Request) => {
         emailError: email.reason,
         whatsappSent: whatsapp.sent,
         whatsappError: whatsapp.reason,
+        telegramSent: telegram.sent,
+        telegramError: telegram.reason,
       },
     }
   );

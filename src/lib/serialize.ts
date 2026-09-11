@@ -97,6 +97,7 @@ export function serializeOrder(doc: OrderDoc): AdminOrder {
     emailError: doc.emailError,
     whatsappSent: doc.whatsappSent,
     whatsappError: doc.whatsappError,
+    telegramError: doc.telegramError,
     createdAt: doc.createdAt.toISOString(),
   };
 }

@@ -293,6 +293,7 @@
     "applyFilters": "வடிகட்டு",
     "outOfStockFilter": "இருப்பில் இல்லை",
     "hiddenFilter": "மறைக்கப்பட்டவை",
-    "whatsappNotSent": "தானியங்கி வாட்ஸ்அப் தோல்வியடைந்தது"
+    "whatsappNotSent": "தானியங்கி வாட்ஸ்அப் தோல்வியடைந்தது",
+    "telegramNotSent": "டெலிகிராம் அறிவிப்பு தோல்வியடைந்தது"
   }
 }

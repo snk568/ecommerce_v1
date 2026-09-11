@@ -17,7 +17,9 @@
     "seed:categories": "tsx scripts/seed-categories.ts",
     "gen:icons": "tsx scripts/gen-icons.ts",
     "lint:fix": "eslint . --fix",
-    "check:i18n": "tsx scripts/check-i18n.ts"
+    "check:i18n": "tsx scripts/check-i18n.ts",
+    "test:whatsapp": "tsx scripts/test-whatsapp.ts",
+    "test:telegram": "tsx scripts/test-telegram.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

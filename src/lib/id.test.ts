@@ -11,6 +11,26 @@ describe('generateOrderNumber', () => {
     expect(generateOrderNumber(new Date('2026-01-05T10:00:00Z'))).toMatch(/^KTC-260105-/);
   });
 
+  describe('uses the shop\'s calendar, not the server\'s', () => {
+    // The regression: Vercel runs in UTC, so a late-night order in Thuraiyur
+    // was filed under the previous day. 21:28 UTC is already 02:58 the next
+    // morning in IST.
+    it('files a late-evening UTC time under the next Indian day', () => {
+      expect(generateOrderNumber(new Date('2026-09-11T21:28:00Z'))).toMatch(/^KTC-260912-/);
+    });
+
+    it('handles the exact IST midnight boundary', () => {
+      // 18:30 UTC is 00:00 IST the following day.
+      expect(generateOrderNumber(new Date('2026-09-11T18:29:00Z'))).toMatch(/^KTC-260911-/);
+      expect(generateOrderNumber(new Date('2026-09-11T18:30:00Z'))).toMatch(/^KTC-260912-/);
+    });
+
+    it('rolls the year over on the shop\'s calendar', () => {
+      // Still 2026 in UTC, already 2027 in India.
+      expect(generateOrderNumber(new Date('2026-12-31T19:00:00Z'))).toMatch(/^KTC-270101-/);
+    });
+  });
+
   it('avoids characters that sound or look alike over a phone call', () => {
     for (let i = 0; i < 200; i += 1) {
       const suffix = generateOrderNumber().split('-')[2] ?? '';

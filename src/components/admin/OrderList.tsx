@@ -144,6 +144,16 @@ export function OrderList({ orders }: { orders: AdminOrder[] }) {
 
             {/* Only meaningful once automatic sending is switched on; in
                 deep-link mode the customer delivers the message themselves. */}
+            {order.telegramError ? (
+              <p className="flex items-start gap-2 border-t border-border bg-gold-subtle px-4 py-2 text-sm">
+                <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                <span>
+                  {t('telegramNotSent')}
+                  <span className="block text-xs text-ink-muted">{order.telegramError}</span>
+                </span>
+              </p>
+            ) : null}
+
             {order.whatsappError ? (
               <p className="flex items-start gap-2 border-t border-border bg-gold-subtle px-4 py-2 text-sm">
                 <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

@@ -46,6 +46,8 @@ export type OrderDoc = {
   whatsappSent: boolean;
   /** Why the automatic WhatsApp did not go out, for the admin panel. */
   whatsappError?: string;
+  telegramSent: boolean;
+  telegramError?: string;
   locale: string;
   ipHash?: string;
   createdAt: Date;
@@ -94,6 +96,8 @@ const orderSchema = new Schema<OrderDoc>(
     emailError: { type: String },
     whatsappSent: { type: Boolean, default: false },
     whatsappError: { type: String },
+    telegramSent: { type: Boolean, default: false },
+    telegramError: { type: String },
     locale: { type: String, default: 'en' },
     // Hashed, never raw: the shop has no reason to hold customer IP addresses.
     ipHash: { type: String },
