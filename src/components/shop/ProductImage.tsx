@@ -9,20 +9,36 @@ type ProductImageProps = {
   image?: StoredImage;
   alt: string;
   sizes: string;
+  /**
+   * Roughly the widest this image is ever drawn, in device pixels. Without a
+   * srcset the loader is otherwise called with the largest configured size, so
+   * a 190px card would download a 1600px file.
+   */
+  maxWidth?: number;
   /** Only the handful of cards above the fold should skip lazy loading. */
   priority?: boolean;
   className?: string;
 };
 
-export function ProductImage({ image, alt, sizes, priority, className }: ProductImageProps) {
+export function ProductImage({
+  image,
+  alt,
+  sizes,
+  maxWidth,
+  priority,
+  className,
+}: ProductImageProps) {
   if (!image) {
     return (
-      <div className={cn('grid place-items-center bg-surface-sunken', className)}>
+      <div className={cn('bg-surface-sunken grid place-items-center', className)}>
         <LogoMark className="size-10 opacity-20" />
         <span className="sr-only">{alt}</span>
       </div>
     );
   }
+
+  // Read and stripped by the ImageKit loader.
+  const src = maxWidth ? `${image.url}?maxw=${maxWidth}` : image.url;
 
   return (
     <Image
@@ -36,7 +52,7 @@ export function ProductImage({ image, alt, sizes, priority, className }: Product
       placeholder="blur"
       priority={priority}
       sizes={sizes}
-      src={image.url}
+      src={src}
     />
   );
 }

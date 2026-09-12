@@ -14,7 +14,7 @@ export const PATCH = handler(async (request: Request, context: { params: Promise
 
   await connectToDatabase();
 
-  const updated = await Order.findByIdAndUpdate(id, { $set: { status } }, { new: true });
+  const updated = await Order.findByIdAndUpdate(id, { $set: { status } }, { returnDocument: 'after' });
   if (!updated) return fail('notFound', 404);
 
   return ok({ id, status });

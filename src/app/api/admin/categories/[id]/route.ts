@@ -20,7 +20,7 @@ export const PATCH = handler(async (request: Request, context: Context) => {
 
   // The slug stays put on rename: existing links, including ones already sent
   // to customers on WhatsApp, must keep working.
-  const updated = await Category.findByIdAndUpdate(id, { $set: input }, { new: true });
+  const updated = await Category.findByIdAndUpdate(id, { $set: input }, { returnDocument: 'after' });
   if (!updated) return fail('notFound', 404);
 
   revalidateCatalogue();

@@ -31,12 +31,13 @@ export function ProductGallery({ images, alt }: { images: StoredImage[]; alt: st
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface shadow-card">
+      <div className="bg-surface shadow-card relative aspect-square overflow-hidden rounded-2xl">
         <ProductImage
           alt={alt}
           className="size-full"
           image={current}
           priority
+          maxWidth={1280}
           sizes="(max-width: 1024px) 100vw, 50vw"
         />
       </div>
@@ -62,7 +63,7 @@ export function ProductGallery({ images, alt }: { images: StoredImage[]; alt: st
               className={cn(
                 'relative block aspect-square w-full overflow-hidden rounded-xl transition-all',
                 index === active
-                  ? 'ring-2 ring-maroon ring-offset-2 ring-offset-paper'
+                  ? 'ring-maroon ring-offset-paper ring-2 ring-offset-2'
                   : 'opacity-70 hover:opacity-100'
               )}
               key={image.fileId}
@@ -72,7 +73,13 @@ export function ProductGallery({ images, alt }: { images: StoredImage[]; alt: st
               }}
               type="button"
             >
-              <ProductImage alt="" className="size-full" image={image} sizes="120px" />
+              <ProductImage
+                alt=""
+                className="size-full"
+                image={image}
+                maxWidth={192}
+                sizes="120px"
+              />
             </button>
           ))}
         </div>

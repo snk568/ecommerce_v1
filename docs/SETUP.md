@@ -282,6 +282,16 @@ starts delivering.
 asks for documents only when you want a *branded sender name* or high volume.
 Neither applies when the only person you are messaging is yourself.
 
+> **Two similarly named things, easy to confuse:**
+>
+> | | Needed? | What it is |
+> |---|---|---|
+> | **Business portfolio** | **Yes** | Free, instant, no documents. Meta creates one as you make the app. |
+> | **Business verification** | **No** | Document review — GST or incorporation papers. Only for a branded sender name or higher volume. |
+>
+> If a screen asks you to "verify your business", you can dismiss it and carry
+> on. Nothing in this setup depends on it.
+
 The route with no paperwork is Meta's **free test number** as the sender:
 
 | | |
@@ -330,11 +340,31 @@ per rolling 24 hours.
    > email and in the admin panel under the same reference.
 
 6. **Get a permanent token.** The one on the API Setup page **expires in 24
-   hours** — if you stop here, your alerts die overnight. Go to
-   *business.facebook.com → Business Settings → System users*, add one with admin
-   access, assign your app, then **Generate token** with
-   `whatsapp_business_messaging` and `whatsapp_business_management`, set to never
-   expire. Creating a business portfolio is free and needs no documents.
+   hours** — stop here and your alerts die overnight.
+
+   Go to [business.facebook.com/settings](https://business.facebook.com/settings),
+   and check the business portfolio selector at the top left is showing the right
+   one. Then:
+
+   a. **Users → System users → Add**
+   b. Name it `ktc-server`, role **Admin**, then Create.
+   c. Select it → **Assign assets**. You must assign **two** things, and missing
+      the second is the usual cause of a token that works for some calls and
+      returns 403 on others:
+      - **Apps** → your app → *Full control*
+      - **WhatsApp accounts** → your WABA → *Full control*
+   d. **Generate new token** → choose your app.
+   e. **Token expiration: Never.**
+   f. Tick **`whatsapp_business_messaging`** and **`whatsapp_business_management`**.
+   g. Generate, then **copy it immediately** — Meta shows it once and never again.
+
+   Confirm it really is permanent before trusting it:
+
+   ```bash
+   npm run test:whatsapp hello_world
+   ```
+
+   The script reports the expiry; a permanent token shows *never*.
 
 7. **Fill in the environment:**
 
@@ -354,9 +384,17 @@ per rolling 24 hours.
    ```
 
    This sends the exact request the site sends, to the number saved in Settings,
-   and explains whatever Meta says back. A failure prints Meta's error code with
-   what it usually means — a wrong language code, an unapproved template, an
-   expired token.
+   and explains whatever Meta says back.
+
+   It also looks your template up first, because Meta returns the **same error
+   code (132001) for "not approved yet" and "wrong language"** — impossible to
+   tell apart from the response alone. The script says which it actually is.
+
+   > **A newly created template is `PENDING` for an hour or two.** Sending one
+   > before it is `APPROVED` fails exactly like a misconfiguration. Use
+   > `npm run test:whatsapp hello_world` in the meantime — Meta's sample is
+   > always approved, so it proves the sender, recipient and token independently
+   > of your own template.
 
 9. **Switch it on** — only once step 8 passes:
 
@@ -365,6 +403,44 @@ per rolling 24 hours.
    ```
 
    Redeploy, then place a real test order.
+
+#### Webhooks — you can skip this
+
+Meta's *Configuration* tab asks for a **Callback URL** and a **Verify token**.
+Webhooks are only for **receiving** messages. Sending alerts to yourself uses
+neither, so leave them blank unless the form insists.
+
+If you do want it configured, the endpoint already exists:
+
+| Meta's field | Value |
+|---|---|
+| Callback URL | `https://your-site.vercel.app/api/webhooks/whatsapp` |
+| Verify token | Anything you like — **you invent this, Meta does not issue it** |
+
+1. Generate a token and put it in your environment (and in Vercel):
+
+   ```bash
+   openssl rand -hex 24
+   ```
+
+   ```ini
+   WHATSAPP_VERIFY_TOKEN="the-value-you-just-generated"
+   ```
+
+2. Type the **same** value into Meta's Verify token box, with the callback URL
+   above, and click Verify and Save. Meta calls the URL once, the endpoint
+   echoes its challenge back, and the webhook is saved.
+3. Optionally add the app secret so deliveries are cryptographically verified —
+   *App dashboard → Settings → Basic → App secret → Show*:
+
+   ```ini
+   WHATSAPP_APP_SECRET="the-app-secret"
+   ```
+
+   Without it the endpoint accepts deliveries and logs a warning, because a
+   rejected delivery makes Meta retry and eventually disable the webhook.
+
+The URL must be your **deployed** site — Meta cannot reach `localhost`.
 
 #### If a real order still does not arrive
 

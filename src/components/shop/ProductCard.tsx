@@ -34,13 +34,12 @@ export function ProductCard({ product, priority = false, onQuickView }: ProductC
   const secondary = locale === 'ta' ? product.name.en : product.name.ta;
   const unit = pickLocalized(product.content, locale);
 
-
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl bg-surface shadow-card transition-shadow duration-300 hover:shadow-card-hover">
-      <div className="relative aspect-square overflow-hidden bg-surface-sunken">
+    <article className="group bg-surface shadow-card hover:shadow-card-hover flex flex-col overflow-hidden rounded-2xl transition-shadow duration-300">
+      <div className="bg-surface-sunken relative aspect-square overflow-hidden">
         <Link
           aria-label={primary}
-          className="block size-full focus-visible:outline-offset-[-4px]"
+          className="relative block size-full focus-visible:outline-offset-[-4px]"
           href={`/crackers/${product.slug}`}
         >
           <ProductImage
@@ -48,11 +47,12 @@ export function ProductCard({ product, priority = false, onQuickView }: ProductC
             className="size-full transition-transform duration-500 group-hover:scale-105"
             image={product.images[0]}
             priority={priority}
+            maxWidth={512}
             sizes="(max-width: 480px) 50vw, (max-width: 1024px) 33vw, 25vw"
           />
         </Link>
 
-        <div className="pointer-events-none absolute left-2.5 top-2.5 flex max-w-[calc(100%-5.5rem)] flex-col items-start gap-1.5 sm:left-3 sm:top-3">
+        <div className="pointer-events-none absolute top-2.5 left-2.5 flex max-w-[calc(100%-5.5rem)] flex-col items-start gap-1.5 sm:top-3 sm:left-3">
           {product.isFeatured ? (
             <Badge tone="gold">
               <Sparkles aria-hidden="true" className="size-3" />
@@ -65,7 +65,7 @@ export function ProductCard({ product, priority = false, onQuickView }: ProductC
         </div>
 
         {price.kind === 'discounted' ? (
-          <Badge className="absolute right-2.5 top-2.5 sm:right-3 sm:top-3" tone="saffron">
+          <Badge className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3" tone="saffron">
             {price.discountPercent}% {t('off')}
           </Badge>
         ) : null}
@@ -75,7 +75,7 @@ export function ProductCard({ product, priority = false, onQuickView }: ProductC
         {onQuickView ? (
           <div className="pointer-events-none absolute inset-0 hidden items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:flex">
             <Button
-              className="pointer-events-auto shadow-float"
+              className="shadow-float pointer-events-auto"
               onClick={() => onQuickView(product)}
               size="sm"
               variant="outline"
@@ -94,14 +94,17 @@ export function ProductCard({ product, priority = false, onQuickView }: ProductC
       */}
       <div className="@container flex flex-1 flex-col gap-2.5 p-3 sm:p-4">
         <div className="flex-1">
-          <h3 className="line-clamp-2 font-sans text-sm font-bold leading-snug text-ink">
-            <Link className="transition-colors hover:text-maroon" href={`/crackers/${product.slug}`}>
+          <h3 className="text-ink line-clamp-2 font-sans text-sm leading-snug font-bold">
+            <Link
+              className="hover:text-maroon transition-colors"
+              href={`/crackers/${product.slug}`}
+            >
               {primary}
             </Link>
           </h3>
           {secondary ? (
             <p
-              className="mt-1 line-clamp-1 text-xs italic text-ink-muted"
+              className="text-ink-muted mt-1 line-clamp-1 text-xs italic"
               lang={locale === 'ta' ? 'en' : 'ta'}
             >
               {secondary}
@@ -120,7 +123,7 @@ export function ProductCard({ product, priority = false, onQuickView }: ProductC
 /** Placeholder shown while the next page of products is loading. */
 export function ProductCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl bg-surface shadow-card">
+    <div className="bg-surface shadow-card overflow-hidden rounded-2xl">
       <div className="shimmer aspect-square" />
       <div className="flex flex-col gap-3 p-4">
         <div className="shimmer h-4 w-4/5 rounded" />

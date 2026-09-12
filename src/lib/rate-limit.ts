@@ -28,7 +28,7 @@ export async function checkRateLimit(
   const existing = await RateLimit.findOneAndUpdate(
     { _id: key, expiresAt: { $gt: now } },
     { $inc: { count: 1 } },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean();
 
   if (!existing) {

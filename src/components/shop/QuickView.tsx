@@ -33,8 +33,6 @@ export function QuickView({
   const t = useTranslations('product');
   const tc = useTranslations('cart');
 
-
-
   const primary = pickLocalized(product.name, locale);
   const secondary = locale === 'ta' ? product.name.en : product.name.ta;
   const description = pickLocalized(product.description, locale);
@@ -44,15 +42,16 @@ export function QuickView({
   return (
     <Modal closeLabel={tc('close')} onOpenChange={onOpenChange} open={open} title={primary}>
       <div className="grid gap-0 sm:grid-cols-2">
-        <div className="relative aspect-square bg-surface-sunken sm:rounded-l-2xl">
+        <div className="bg-surface-sunken relative aspect-square sm:rounded-l-2xl">
           <ProductImage
             alt={primary}
             className="size-full sm:rounded-l-2xl"
             image={product.images[0]}
             priority
+            maxWidth={768}
             sizes="(max-width: 640px) 100vw, 384px"
           />
-          <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
+          <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
             {product.isFeatured ? (
               <Badge tone="gold">
                 <Sparkles aria-hidden="true" className="size-3" />
@@ -67,12 +66,17 @@ export function QuickView({
 
         <div className="flex flex-col gap-4 p-5 sm:p-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-maroon">
+            <p className="text-maroon text-xs font-semibold tracking-wide uppercase">
               {pickLocalized(product.categoryName, locale)}
             </p>
-            <h2 className="mt-1.5 font-sans text-2xl font-bold leading-tight tracking-tight">{primary}</h2>
+            <h2 className="mt-1.5 font-sans text-2xl leading-tight font-bold tracking-tight">
+              {primary}
+            </h2>
             {secondary ? (
-              <p className="mt-1 text-sm italic text-ink-muted" lang={locale === 'ta' ? 'en' : 'ta'}>
+              <p
+                className="text-ink-muted mt-1 text-sm italic"
+                lang={locale === 'ta' ? 'en' : 'ta'}
+              >
                 {secondary}
               </p>
             ) : null}
@@ -81,14 +85,14 @@ export function QuickView({
           <div>
             <PriceTag factoryLabel={t('factoryPrice')} price={product} size="lg" unit={unit} />
             {price.kind === 'discounted' ? (
-              <p className="mt-1 text-sm font-semibold text-green">
+              <p className="text-green mt-1 text-sm font-semibold">
                 {t('youSave', { amount: formatINR(price.savings) })}
               </p>
             ) : null}
           </div>
 
           {description ? (
-            <p className="line-clamp-4 text-sm leading-relaxed text-ink-muted">{description}</p>
+            <p className="text-ink-muted line-clamp-4 text-sm leading-relaxed">{description}</p>
           ) : null}
 
           <div className="mt-auto flex flex-col gap-3 pt-2">

@@ -192,34 +192,50 @@ export async function sendOrderNotification(
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        messaging_product: 'whatsapp',
-        to: whatsappNumber.replace(/\D/g, ''),
-        type: 'template',
-        template: {
-          name: template,
-          language: { code: 'en' },
-          components: [
-            {
-              type: 'body',
-              parameters: [
-                { type: 'text', text: order.orderNumber },
-                { type: 'text', text: order.customer.name },
-                { type: 'text', text: `+91 ${order.customer.phone}` },
-                { type: 'text', text: String(order.itemCount) },
-                { type: 'text', text: formatINR(order.subtotal) },
-              ],
-            },
-          ],
-        },
-      }),
+      // Shared with `npm run test:whatsapp`, so the check exercises the exact
+      // request a real order makes — including the template language, which
+      // must match the one the template was published under.
+      body: JSON.stringify(
+        buildTemplatePayload(whatsappNumber, template, [
+          order.orderNumber,
+          order.customer.name,
+          `+91 ${order.customer.phone}`,
+          String(order.itemCount),
+          formatINR(order.subtotal),
+        ])
+      ),
     });
 
-    if (!response.ok) throw new Error(`WhatsApp API responded ${response.status}`);
+    if (!response.ok) {
+      // Meta explains refusals precisely, but only inside the body. Losing that
+      // detail leaves "responded 404" in the log, which says nothing about
+      // whether the template is unapproved, misnamed or in another language.
+      const body = (await response.json().catch(() => null)) as {
+        error?: { message?: string; code?: number; error_user_title?: string };
+      } | null;
+
+      const detail =
+        body?.error?.error_user_title ?? body?.error?.message ?? `HTTP ${response.status}`;
+
+      throw new Error(
+        body?.error?.code === 132001
+          ? `${detail} — the template is either not APPROVED yet or not published in ${templateLanguage()}.`
+          : detail
+      );
+    }
 
     return { mode: 'cloud-api', sent: true };
   } catch (error) {
-    console.error('[whatsapp] cloud-api send failed, falling back to deep link', error);
-    return { mode: 'deeplink', link: buildWhatsAppLink(whatsappNumber, message), sent: false };
+    const reason = error instanceof Error ? error.message : 'WhatsApp send failed.';
+    console.error('[whatsapp] cloud-api send failed: %s', reason);
+
+    // The enquiry is already saved; the customer still gets a link to send it
+    // by hand rather than the order silently going nowhere.
+    return {
+      mode: 'deeplink',
+      link: buildWhatsAppLink(whatsappNumber, message),
+      sent: false,
+      reason,
+    };
   }
 }

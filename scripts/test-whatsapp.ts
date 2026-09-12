@@ -20,10 +20,12 @@ const HINTS: Record<number, string> = {
   100: 'Usually a wrong Phone number ID, or a template parameter count that does not match the template body.',
   131009: 'The recipient number is not in the allowed list. With Meta\'s free test number you must add it under "Recipient phone number" and confirm the OTP.',
   131026: 'The recipient does not have WhatsApp, or the number is malformed. It must be digits only with the country code, e.g. 919876543210.',
+  131030:
+    'The recipient is not on the test number\'s allowed list. Meta\'s free test sender may only message numbers you have added: App dashboard → WhatsApp → API Setup → "To" → Manage phone number list → add it and confirm the OTP.',
   131047: 'Outside the 24-hour window — expected, and exactly why a template is required for business-initiated messages.',
   132000: 'The number of parameters you sent does not match the number of {{n}} placeholders in the template body.',
   132001:
-    'Template not found for that language. This is almost always WHATSAPP_TEMPLATE_LANGUAGE: "English (US)" in WhatsApp Manager is en_US, plain "English" is en.',
+    'Either the template is not APPROVED yet, or the language does not match. Meta returns the same code for both — set WHATSAPP_BUSINESS_ACCOUNT_ID and this script will tell you which.',
   132005: 'The template is not approved yet, or was rejected. Check its status in WhatsApp Manager.',
   132012: 'A parameter contains something the template forbids — most often a newline. Template parameters cannot span lines.',
   190: 'The access token is invalid or has expired. The one on the API Setup page lasts 24 hours; generate a permanent System User token.',
@@ -71,6 +73,48 @@ async function main() {
     templateName === 'hello_world'
       ? []
       : ['KTC-TEST-0001', 'Test Customer', '+91 9876543210', '3', '₹450'];
+
+  // Meta returns the same 132001 for "not approved yet" and "wrong language",
+  // which is impossible to tell apart from the error alone. When the account id
+  // is known, look the template up and say which it actually is.
+  const wabaId = process.env.WHATSAPP_BUSINESS_ACCOUNT_ID;
+  if (wabaId && templateName !== 'hello_world') {
+    const lookup = await fetch(
+      `https://graph.facebook.com/v21.0/${wabaId}/message_templates?name=${templateName}&access_token=${token}`
+    );
+    const found = (await lookup.json().catch(() => null)) as {
+      data?: Array<{ name: string; language: string; status: string; rejected_reason?: string }>;
+    } | null;
+
+    const matches = found?.data ?? [];
+
+    if (matches.length === 0) {
+      console.error(`\n  No template called "${templateName}" exists on this account.`);
+      console.error('  Check the name, or create it — see docs/SETUP.md, Step 6.\n');
+      process.exit(1);
+    }
+
+    const wanted = matches.find((t) => t.language === templateLanguage());
+    if (!wanted) {
+      console.error(`\n  "${templateName}" exists, but not in ${templateLanguage()}.`);
+      console.error(`  It is published as: ${matches.map((t) => t.language).join(', ')}`);
+      console.error('  Set WHATSAPP_TEMPLATE_LANGUAGE to one of those.\n');
+      process.exit(1);
+    }
+
+    if (wanted.status !== 'APPROVED') {
+      console.error(`\n  "${templateName}" is ${wanted.status}, and only an APPROVED template can be sent.`);
+      if (wanted.rejected_reason && wanted.rejected_reason !== 'NONE') {
+        console.error(`  Rejected because: ${wanted.rejected_reason}`);
+      } else {
+        console.error('  Approval usually takes an hour or two. Try again later.');
+      }
+      console.error('\n  Meanwhile:  npm run test:whatsapp hello_world\n');
+      process.exit(1);
+    }
+
+    console.log(`\n  Template "${templateName}" is APPROVED in ${wanted.language}.`);
+  }
 
   console.log('\nSending a test message');
   console.log(`  template  : ${templateName} (${templateLanguage()})`);

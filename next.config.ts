@@ -67,6 +67,10 @@ const nextConfig: NextConfig = {
     loader: 'custom',
     loaderFile: './src/lib/imagekit/next-loader.ts',
     remotePatterns: [{ protocol: 'https', hostname: 'ik.imagekit.io' }],
+    // Product photos are capped at 1600px on upload, so anything above that
+    // would ask ImageKit for a size it can never produce.
+    deviceSizes: [320, 420, 640, 768, 1024, 1280, 1600],
+    imageSizes: [64, 96, 128, 200, 256, 384],
   },
   serverExternalPackages: ['mongoose'],
   async headers() {
