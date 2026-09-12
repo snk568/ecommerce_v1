@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
 /**
  * Guards the translation files against the three ways they rot:
@@ -37,16 +37,47 @@ const locales = readdirSync(MESSAGES)
     keys: flatten(JSON.parse(readFileSync(join(MESSAGES, file), 'utf8')) as Nested),
   }));
 
-const source = sourceFiles(SRC)
-  .map((path) => readFileSync(path, 'utf8'))
-  .join('\n');
+const files = sourceFiles(SRC).map((path) => ({ path, text: readFileSync(path, 'utf8') }));
+const source = files.map((file) => file.text).join('\n');
 
 const problems: string[] = [];
 
-// 1 + 2 — parity between locales.
 const [reference, ...others] = locales;
 if (!reference) throw new Error('No message files found.');
 
+const defined = new Set(reference.keys);
+
+/**
+ * 1 — keys used in code that no locale defines.
+ *
+ * Resolved per file, because the namespace lives in the `useTranslations(...)`
+ * call rather than at the call site: `const tc = useTranslations('cart')` makes
+ * every later `tc('added')` mean `cart.added`.
+ *
+ * Only plain string literals are checked. A key reached through a variable or a
+ * ternary — `terr(known ? key : 'generic')` — is skipped rather than guessed at,
+ * so this reports real breakage only.
+ */
+const DECLARATION = /(?:const|let)\s+(\w+)\s*=\s*(?:await\s+)?(?:useTranslations|getTranslations)\(\s*(?:['"]([\w.]+)['"])?/g;
+
+for (const file of files) {
+  const namespaces = new Map<string, string>();
+  for (const [, binding, namespace] of file.text.matchAll(DECLARATION)) {
+    namespaces.set(binding as string, namespace ?? '');
+  }
+
+  for (const [binding, namespace] of namespaces) {
+    const call = new RegExp(`\\b${binding}\\(\\s*['"]([\\w.]+)['"]`, 'g');
+    for (const [, leaf] of file.text.matchAll(call)) {
+      const key = namespace ? `${namespace}.${leaf}` : (leaf as string);
+      if (!defined.has(key)) {
+        problems.push(`${relative(process.cwd(), file.path)} uses ${key}, which no locale defines`);
+      }
+    }
+  }
+}
+
+// 2 — parity between locales.
 for (const locale of others) {
   const missing = reference.keys.filter((key) => !locale.keys.includes(key));
   const extra = locale.keys.filter((key) => !reference.keys.includes(key));
@@ -82,5 +113,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `Translations OK — ${locales.length} locales, ${reference.keys.length} keys, all referenced.`
+  `Translations OK — ${locales.length} locales, ${reference.keys.length} keys, all referenced and resolvable.`
 );

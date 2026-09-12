@@ -1,8 +1,10 @@
 'use client';
 
+import { ShoppingBag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { formatINR, getPriceDisplay } from '@/lib/money';
+import { useCart, useCartTotals } from '@/store/cart';
 
 import { SelectionControl } from './SelectionControl';
 
@@ -17,6 +19,12 @@ import type { CatalogProduct } from '@/types/catalog';
  */
 export function StickyBuyBar({ product }: { product: CatalogProduct }) {
   const t = useTranslations('product');
+  const tc = useTranslations('cart');
+
+  const hydrated = useCart((state) => state.hydrated);
+  const setDrawerOpen = useCart((state) => state.setDrawerOpen);
+  const { lineCount } = useCartTotals();
+
   const price = getPriceDisplay(product);
 
   if (!product.inStock) return null;
@@ -38,6 +46,19 @@ export function StickyBuyBar({ product }: { product: CatalogProduct }) {
 
         <SelectionControl className="min-w-0 flex-1" layout="bar" product={product} />
       </div>
+
+      {/* The catalogue's bottom bar is suppressed on this page, so without this
+          there would be no way to reach the selection after adding to it. */}
+      {hydrated && lineCount > 0 ? (
+        <button
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-maroon-subtle py-2.5 text-sm font-semibold text-maroon transition-colors hover:bg-maroon hover:text-maroon-foreground"
+          onClick={() => setDrawerOpen(true)}
+          type="button"
+        >
+          <ShoppingBag aria-hidden="true" className="size-4" />
+          {tc('viewSelection')} ({lineCount})
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
+import { SelectionBar } from '@/components/shop/SelectionBar';
 import { getSettings } from '@/lib/queries';
 
 import type { ReactNode } from 'react';
@@ -27,6 +28,10 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
       </main>
 
       <Footer settings={settings} />
+
+      {/* Clears the fixed bar on phones, where it overlaps the end of the page. */}
+      <div aria-hidden="true" className="h-24 sm:h-0" />
+      <SelectionBar />
     </div>
   );
 }

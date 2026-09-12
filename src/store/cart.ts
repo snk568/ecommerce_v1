@@ -27,10 +27,21 @@ export type CartLine = {
 type CartState = {
   lines: CartLine[];
   hydrated: boolean;
+  /**
+   * Whether the selection drawer is open.
+   *
+   * App-level UI state rather than the header's own, because the header is no
+   * longer the only thing that opens it — the bottom bar does too, and two
+   * components each owning a `useState` would render two drawers.
+   *
+   * Not persisted: reopening the site should not reopen the drawer.
+   */
+  drawerOpen: boolean;
   add: (product: CatalogProduct, quantity?: number) => void;
   setQuantity: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
+  setDrawerOpen: (open: boolean) => void;
 };
 
 function toLine(product: CatalogProduct, quantity: number): CartLine {
@@ -54,6 +65,7 @@ export const useCart = create<CartState>()(
     (set) => ({
       lines: [],
       hydrated: false,
+      drawerOpen: false,
 
       add: (product, quantity = 1) =>
         set((state) => {
@@ -88,6 +100,8 @@ export const useCart = create<CartState>()(
         set((state) => ({ lines: state.lines.filter((line) => line.productId !== productId) })),
 
       clear: () => set({ lines: [] }),
+
+      setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
     }),
     {
       name: CART_STORAGE_KEY,

@@ -4,7 +4,6 @@ import { Phone, ShoppingBag } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
-import { useState } from 'react';
 
 import { Logo } from '@/components/brand/Logo';
 import { Link } from '@/i18n/navigation';
@@ -25,7 +24,8 @@ export function Header({ settings }: { settings: ShopSettings }) {
   const locale = useLocale();
   const t = useTranslations('nav');
 
-  const [cartOpen, setCartOpen] = useState(false);
+  const cartOpen = useCart((state) => state.drawerOpen);
+  const setCartOpen = useCart((state) => state.setDrawerOpen);
   const hydrated = useCart((state) => state.hydrated);
   const { lineCount } = useCartTotals();
 

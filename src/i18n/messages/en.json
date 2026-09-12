@@ -77,10 +77,13 @@
     "cancel": "Keep list",
     "minOrderNotice": "Minimum order is {amount}. Add {remaining} more to send your list.",
     "titleWithCount": "My cracker selection ({count})",
+    "itemCount": "{count, plural, =1 {# item} other {# items}}",
     "selectedItems": "Selected items",
     "estimatedTotal": "Estimated total",
     "savingsLabel": "You save",
-    "priceDisclaimer": "Prices shown are catalogue estimates. Final discounts and totals are confirmed by the shop owner."
+    "priceDisclaimer": "Prices shown are catalogue estimates. Final discounts and totals are confirmed by the shop owner.",
+    "reviewAndSend": "Review & send",
+    "viewSelection": "View selection"
   },
   "enquiry": {
     "yourDetails": "Your details",
