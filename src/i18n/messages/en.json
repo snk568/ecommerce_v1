@@ -243,7 +243,6 @@
     "filterAll": "All",
     "callCustomer": "Call",
     "whatsappCustomer": "WhatsApp",
-    "emailNotSent": "Email notification failed",
     "noOrdersTitle": "No enquiries yet",
     "noOrdersBody": "When a customer sends their list it lands here, and in your email.",
     "settingsTitle": "Shop settings",
@@ -295,8 +294,6 @@
     "allCategories": "All categories",
     "applyFilters": "Filter",
     "outOfStockFilter": "Out of stock",
-    "hiddenFilter": "Hidden",
-    "whatsappNotSent": "Automatic WhatsApp failed",
-    "telegramNotSent": "Telegram alert failed"
+    "hiddenFilter": "Hidden"
   }
 }

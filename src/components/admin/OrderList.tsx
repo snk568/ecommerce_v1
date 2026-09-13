@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, ChevronDown, Phone } from 'lucide-react';
+import { ChevronDown, Phone } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -129,40 +129,6 @@ export function OrderList({ orders }: { orders: AdminOrder[] }) {
                 </Button>
               </div>
             </div>
-
-            {!order.emailSent ? (
-              <p className="flex items-start gap-2 border-t border-border bg-gold-subtle px-4 py-2 text-sm">
-                <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                <span>
-                  {t('emailNotSent')}
-                  {order.emailError ? (
-                    <span className="block text-xs text-ink-muted">{order.emailError}</span>
-                  ) : null}
-                </span>
-              </p>
-            ) : null}
-
-            {/* Only meaningful once automatic sending is switched on; in
-                deep-link mode the customer delivers the message themselves. */}
-            {order.telegramError ? (
-              <p className="flex items-start gap-2 border-t border-border bg-gold-subtle px-4 py-2 text-sm">
-                <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                <span>
-                  {t('telegramNotSent')}
-                  <span className="block text-xs text-ink-muted">{order.telegramError}</span>
-                </span>
-              </p>
-            ) : null}
-
-            {order.whatsappError ? (
-              <p className="flex items-start gap-2 border-t border-border bg-gold-subtle px-4 py-2 text-sm">
-                <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                <span>
-                  {t('whatsappNotSent')}
-                  <span className="block text-xs text-ink-muted">{order.whatsappError}</span>
-                </span>
-              </p>
-            ) : null}
 
             <button
               aria-expanded={isOpen}

@@ -243,7 +243,6 @@
     "filterAll": "அனைத்தும்",
     "callCustomer": "அழை",
     "whatsappCustomer": "வாட்ஸ்அப்",
-    "emailNotSent": "மின்னஞ்சல் அறிவிப்பு தோல்வியடைந்தது",
     "noOrdersTitle": "இன்னும் விசாரணைகள் இல்லை",
     "noOrdersBody": "வாடிக்கையாளர் பட்டியலை அனுப்பியவுடன் இங்கேயும் உங்கள் மின்னஞ்சலிலும் வரும்.",
     "settingsTitle": "கடை அமைப்புகள்",
@@ -295,8 +294,6 @@
     "allCategories": "அனைத்து வகைகளும்",
     "applyFilters": "வடிகட்டு",
     "outOfStockFilter": "இருப்பில் இல்லை",
-    "hiddenFilter": "மறைக்கப்பட்டவை",
-    "whatsappNotSent": "தானியங்கி வாட்ஸ்அப் தோல்வியடைந்தது",
-    "telegramNotSent": "டெலிகிராம் அறிவிப்பு தோல்வியடைந்தது"
+    "hiddenFilter": "மறைக்கப்பட்டவை"
   }
 }
