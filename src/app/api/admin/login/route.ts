@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 
 import { fail, handler, ok, readJson } from '@/lib/api';
-import { verifyPassword } from '@/lib/auth/password';
+import { DECOY_PASSWORD_HASH, verifyPassword } from '@/lib/auth/password';
 import { createSessionToken } from '@/lib/auth/session';
 import { LOGIN_RATE_LIMIT, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from '@/lib/constants';
 import { connectToDatabase } from '@/lib/db/mongoose';
@@ -33,8 +33,14 @@ export const POST = handler(async (request: Request) => {
     .lean<AdminDoc | null>();
 
   // One message for both "no such account" and "wrong password", so the
-  // response cannot be used to discover which emails exist.
-  if (!admin || !(await verifyPassword(password, admin.passwordHash))) {
+  // response cannot be used to discover which emails exist — and the bcrypt
+  // round runs either way, so neither can the time it took to answer.
+  const passwordMatches = await verifyPassword(
+    password,
+    admin?.passwordHash ?? DECOY_PASSWORD_HASH
+  );
+
+  if (!admin || !passwordMatches) {
     return fail('invalidCredentials', 401);
   }
 
