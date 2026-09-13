@@ -91,3 +91,42 @@ export type ShopSettings = {
   facebookUrl?: string;
   mapUrl?: string;
 };
+
+/**
+ * One row of the price guide: the product, plus what its lot cost to buy and
+ * bring in. Purchase figures live in their own collection and never appear in
+ * a storefront payload.
+ */
+export type CostingSheetProduct = {
+  id: string;
+  name: Localized;
+  content?: Localized;
+  categoryName: Localized;
+  /** Paise. The live catalogue price, for comparison against the suggestion. */
+  sellingPrice: number;
+  isActive: boolean;
+  /** Paise paid for the whole lot. */
+  purchaseCost: number;
+  /** Paise of freight for that lot. */
+  transportCost: number;
+  units: number;
+  /** Markup override; null follows the sheet default. */
+  profitPercent: number | null;
+};
+
+/** The whole price guide: the shared overheads and every product under them. */
+export type CostingSheet = {
+  periodLabel: string;
+  /** Paise. */
+  shopLicence: number;
+  /** Paise. */
+  employeeSalary: number;
+  /** Paise. */
+  rent: number;
+  /** Paise. */
+  miscellaneous: number;
+  defaultProfitPercent: number;
+  wastagePercent: number;
+  rounding: number;
+  products: CostingSheetProduct[];
+};

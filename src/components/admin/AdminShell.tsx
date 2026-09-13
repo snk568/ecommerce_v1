@@ -1,6 +1,17 @@
 'use client';
 
-import { Boxes, ClipboardList, LayoutDashboard, LogOut, Menu, Settings, Store, Tags, X } from 'lucide-react';
+import {
+  Boxes,
+  Calculator,
+  ClipboardList,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Settings,
+  Store,
+  Tags,
+  X,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { LogoMark } from '@/components/brand/Logo';
@@ -17,6 +28,7 @@ const NAV = [
   { href: '/admin/products', key: 'navProducts', Icon: Boxes, exact: false },
   { href: '/admin/categories', key: 'navCategories', Icon: Tags, exact: false },
   { href: '/admin/orders', key: 'navOrders', Icon: ClipboardList, exact: false },
+  { href: '/admin/costing', key: 'navCosting', Icon: Calculator, exact: false },
   { href: '/admin/settings', key: 'navSettings', Icon: Settings, exact: false },
 ] as const;
 
@@ -58,15 +70,15 @@ export function AdminShell({ children, name }: { children: ReactNode; name: stri
   );
 
   return (
-    <div className="flex min-h-dvh flex-col bg-paper lg:flex-row">
-      <header className="flex items-center gap-2 border-b border-border bg-surface px-4 py-3 lg:hidden">
+    <div className="bg-paper flex min-h-dvh flex-col lg:flex-row">
+      <header className="border-border bg-surface flex items-center gap-2 border-b px-4 py-3 lg:hidden">
         <LogoMark className="size-8" />
-        <span className="mr-auto font-display font-bold">{t('navDashboard')}</span>
+        <span className="font-display mr-auto font-bold">{t('navDashboard')}</span>
         <ThemeToggle />
         <button
           aria-expanded={open}
           aria-label={t('openMenu')}
-          className="grid size-11 place-items-center rounded-md hover:bg-surface-sunken"
+          className="hover:bg-surface-sunken grid size-11 place-items-center rounded-md"
           onClick={() => setOpen((value) => !value)}
           type="button"
         >
@@ -80,31 +92,31 @@ export function AdminShell({ children, name }: { children: ReactNode; name: stri
 
       <aside
         className={cn(
-          'border-b border-border bg-surface px-4 py-4 lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r',
+          'border-border bg-surface border-b px-4 py-4 lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0',
           open ? 'block' : 'hidden lg:block'
         )}
       >
         <div className="mb-5 hidden items-center gap-2.5 lg:flex">
           <LogoMark className="size-9" />
           <div className="flex min-w-0 flex-col">
-            <span className="truncate font-display text-sm font-bold">{name}</span>
-            <span className="text-xs text-ink-subtle">{t('navSettings')}</span>
+            <span className="font-display truncate text-sm font-bold">{name}</span>
+            <span className="text-ink-subtle text-xs">{t('navSettings')}</span>
           </div>
           <ThemeToggle />
         </div>
 
         <nav aria-label={t('navDashboard')}>{links}</nav>
 
-        <div className="mt-5 flex flex-col gap-1 border-t border-border pt-4">
+        <div className="border-border mt-5 flex flex-col gap-1 border-t pt-4">
           <Link
-            className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-ink-muted hover:bg-surface-sunken hover:text-ink"
+            className="text-ink-muted hover:bg-surface-sunken hover:text-ink flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold"
             href="/"
           >
             <Store aria-hidden="true" className="size-4.5" />
             {t('backToShop')}
           </Link>
           <button
-            className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold text-ink-muted hover:bg-maroon-subtle hover:text-maroon"
+            className="text-ink-muted hover:bg-maroon-subtle hover:text-maroon flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold"
             onClick={() => void signOut()}
             type="button"
           >

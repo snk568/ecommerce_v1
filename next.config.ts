@@ -72,7 +72,8 @@ const nextConfig: NextConfig = {
     deviceSizes: [320, 420, 640, 768, 1024, 1280, 1600],
     imageSizes: [64, 96, 128, 200, 256, 384],
   },
-  serverExternalPackages: ['mongoose'],
+  // Both ship native or CommonJS internals the bundler should leave alone.
+  serverExternalPackages: ['mongoose', 'exceljs'],
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
