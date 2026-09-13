@@ -99,14 +99,69 @@ export function buildOrderMessage(order: NotifiableOrder, shopName?: string): st
 }
 
 /**
+ * Meta's limits on a single template parameter. A value may not contain a line
+ * break, a tab, or a run of four or more spaces — send one and the whole
+ * message is refused with error 132012, which reports only "parameter contains
+ * a policy violation" and never says which character did it.
+ *
+ * A customer types their own name, so this is not theoretical.
+ */
+function singleLine(value: string): string {
+  return value.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * The five values the order template expects, in placeholder order.
+ *
+ * A count and a total rather than the itemised list: a template parameter
+ * cannot span lines, so a full list would have to be crushed onto one. The
+ * itemised order is already in the Telegram alert, the email, and the admin
+ * panel under the same reference — this is the nudge to go and look.
+ *
+ * Exported so `npm run test:whatsapp` can check the count against the
+ * template's real `{{n}}` placeholders before sending, rather than discovering
+ * a mismatch as a numeric error code.
+ */
+export function buildTemplateValues(order: NotifiableOrder): string[] {
+  return [
+    order.orderNumber,
+    singleLine(order.customer.name),
+    `+91 ${order.customer.phone}`,
+    String(order.itemCount),
+    formatINR(order.subtotal),
+  ];
+}
+
+/** `en`, `en_US`, `ta` — a language, optionally followed by a region. */
+const LANGUAGE_CODE = /^[a-z]{2,3}(_[A-Z]{2})?$/;
+
+/**
  * The language a template is published under is part of its identity. Picking
  * "English (US)" in WhatsApp Manager gives `en_US`, plain "English" gives `en`,
  * and sending the wrong one fails with "template name does not exist" — an
  * error that never mentions language, which makes it a miserable thing to
  * debug. Configurable, defaulting to the option Meta's picker offers first.
+ *
+ * The shape is checked because the value survives a bad paste intact. A
+ * dashboard's value box takes the value alone, while a line copied out of
+ * `.env` carries the name and the quotes with it — and
+ * `WHATSAPP_TEMPLATE_LANGUAGE="en_US"` reaches Meta as a language code, which
+ * it answers with the same 132001 an unapproved template gets. Falling back
+ * keeps the alert going out; the log says what to correct.
  */
 export function templateLanguage(): string {
-  return process.env.WHATSAPP_TEMPLATE_LANGUAGE?.trim() || 'en_US';
+  const configured = process.env.WHATSAPP_TEMPLATE_LANGUAGE?.trim();
+  if (!configured) return 'en_US';
+
+  if (!LANGUAGE_CODE.test(configured)) {
+    console.error(
+      '[whatsapp] WHATSAPP_TEMPLATE_LANGUAGE is %o, which is not a language code — falling back to en_US. Set the value on its own, without the variable name or quotes.',
+      configured
+    );
+    return 'en_US';
+  }
+
+  return configured;
 }
 
 /**
@@ -196,13 +251,7 @@ export async function sendOrderNotification(
       // request a real order makes — including the template language, which
       // must match the one the template was published under.
       body: JSON.stringify(
-        buildTemplatePayload(whatsappNumber, template, [
-          order.orderNumber,
-          order.customer.name,
-          `+91 ${order.customer.phone}`,
-          String(order.itemCount),
-          formatINR(order.subtotal),
-        ])
+        buildTemplatePayload(whatsappNumber, template, buildTemplateValues(order))
       ),
     });
 
