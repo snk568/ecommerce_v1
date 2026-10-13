@@ -30,10 +30,6 @@ export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 export const MAX_IMAGE_DIMENSION = 1600;
 export const ALLOWED_UPLOAD_TYPES = ['image/webp'] as const;
 
-/** Rate limits. */
-export const ORDER_RATE_LIMIT = { max: 5, windowSeconds: 60 * 60 };
-export const LOGIN_RATE_LIMIT = { max: 5, windowSeconds: 15 * 60 };
-
 export const SESSION_COOKIE = 'ktc_session';
 export const SESSION_MAX_AGE_SECONDS = 8 * 60 * 60;
 

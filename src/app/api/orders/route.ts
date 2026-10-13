@@ -1,5 +1,4 @@
 import { fail, handler, ok, readJson } from '@/lib/api';
-import { ORDER_RATE_LIMIT } from '@/lib/constants';
 import { connectToDatabase } from '@/lib/db/mongoose';
 import { accessToken, generateOrderNumber } from '@/lib/id';
 import { Order } from '@/lib/models/Order';
@@ -8,7 +7,6 @@ import { getPriceDisplay } from '@/lib/money';
 import { sendOrderEmail } from '@/lib/notify/email';
 import { isTelegramConfigured, sendTelegramOrder } from '@/lib/notify/telegram';
 import { sendOrderNotification } from '@/lib/notify/whatsapp';
-import { checkRateLimit } from '@/lib/rate-limit';
 import { getClientIp, hashIp } from '@/lib/request';
 import { orderInputSchema } from '@/lib/validation/order.schema';
 
@@ -21,17 +19,6 @@ export const runtime = 'nodejs';
 
 export const POST = handler(async (request: Request) => {
   const ip = getClientIp(request);
-
-  const limit = await checkRateLimit(
-    `order:${hashIp(ip)}`,
-    ORDER_RATE_LIMIT.max,
-    ORDER_RATE_LIMIT.windowSeconds
-  );
-
-  if (!limit.allowed) {
-    return fail('rateLimited', 429, { retryAfter: limit.retryAfterSeconds });
-  }
-
   const input = orderInputSchema.parse(await readJson(request));
 
   // Honeypot. A real browser leaves this empty because the field is off-screen.
